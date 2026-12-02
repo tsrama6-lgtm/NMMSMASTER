@@ -1,13 +1,16 @@
 /**
  * ============================================================================
- * NMMS MASTER HUB - CENTRALIZED CONFIGURATION & ALL-IN-ONE FIX ENGINE (v14)
+ * NMMS MASTER HUB - CENTRALIZED CONFIGURATION & ALL-IN-ONE FIX ENGINE (v14.1)
  * Prepared by: T.S.RAMACHANDRAN, ELT, GHSS ERASAKKANAYAKANUR
  * Portal: ENGLISH TEACHERS HUB THENI (https://tsrama6-lgtm.github.io/NMMS/)
  *
- * Included Central Fixes (Single File Upload to GitHub):
- *  1. Unit Tests 1-5 Auto-Link Resolver & Startup/PDF Error Safeguard
- *  2. Full Tamil Bilingual Mode on Mock Tests (One-Tap Tamil / English Switch)
- *  3. "All Questions" Forced Default + Strict Full-Lesson Completion Enforcement
+ * NOTE: Upload this file to GitHub as "config.js" (replacing the old config.js)
+ *
+ * Fixes Included:
+ *  1. Strict Full-Lesson Completion (Blocks 10/20 shortcuts in UI, PDF badge,
+ *     and Google Sheets sync by checking actual full lesson question bank size)
+ *  2. Unit Tests 1-5 Auto-Link Resolver & Startup / PDF Error Safeguard
+ *  3. Full Tamil Bilingual Mode on Mock Tests (One-Tap Tamil / English Switch)
  *  4. Student Profile Auto-Fill (Name, Class, Section, School) + Resume Progress
  *  5. Google Sheets Live Leaderboard Sync & Offline Retry Queue
  * ============================================================================
@@ -33,20 +36,42 @@
     AUTHOR: "T.S.RAMACHANDRAN, ELT, GHSS ERASAKKANAYAKANUR",
     PORTAL: "ENGLISH TEACHERS HUB THENI",
     REQUIRE_FULL_COMPLETION: true,
-    VERSION: "14.0-ALL-IN-ONE"
+    VERSION: "14.1-STRICT-COMPLETION"
   });
 
-  // Helper: Determine whether an attempt truly completed ALL questions in the lesson
+  // Detect the full question bank size on the current quiz page
+  function detectFullBankSize() {
+    const candidates = [
+      window.allQuestions,
+      window.fullLessonQuestions,
+      window.questionBank,
+      window.questions,
+      window.quizData,
+      window.quizQuestions,
+      window.QUESTIONS
+    ];
+    let maxLen = 0;
+    for (let i = 0; i < candidates.length; i++) {
+      if (Array.isArray(candidates[i]) && candidates[i].length > maxLen) {
+        maxLen = candidates[i].length;
+      }
+    }
+    return maxLen;
+  }
+
+  // Strictly verify that ALL questions in the lesson were completed (never 10 or 20)
   function evaluateStrictCompletion(data) {
     if (!data || typeof data !== "object") return false;
-    const totalInLesson = Number(
+
+    const detectedBank = detectFullBankSize();
+    const declaredLessonTotal = Number(
       data.fullLessonQuestions ||
         data.totalLessonQuestions ||
         data.bankSize ||
         data.totalQuestions ||
-        data.total ||
         0
     );
+    const sessionTotal = Number(data.total || 0);
     const attemptedCount = Number(
       data.answeredCount ||
         data.attempted ||
@@ -55,24 +80,42 @@
         0
     );
 
-    // Must have > 0 questions and must have completed every single question
-    if (totalInLesson <= 0 || attemptedCount < totalInLesson) {
+    const trueTotal = Math.max(detectedBank, declaredLessonTotal, sessionTotal);
+
+    // Must have valid positive counts and attempted must equal the full lesson count
+    if (trueTotal <= 0 || attemptedCount < trueTotal) {
       return false;
     }
+
+    // Extra safeguard: if payload only sent sessionTotal=10 or 20 without a larger bank size,
+    // reject partial 10/20 presets unless detectedBank confirms the whole lesson only has <=20 items
+    if (
+      (sessionTotal === 10 || sessionTotal === 20) &&
+      detectedBank === 0 &&
+      declaredLessonTotal === 0
+    ) {
+      return false;
+    }
+
     return true;
   }
 
   // Centralized Score Sync Function (Enforces Full Lesson Completion)
   window.nmmsSyncScore = async function (payload) {
     const cleanPayload = Object.assign({}, payload || {});
-    const isStrictlyComplete = evaluateStrictCompletion(cleanPayload);
+    const detectedBank = detectFullBankSize();
+    if (detectedBank > 0 && !cleanPayload.fullLessonQuestions) {
+      cleanPayload.fullLessonQuestions = detectedBank;
+    }
 
+    const isStrictlyComplete = evaluateStrictCompletion(cleanPayload);
     cleanPayload.lessonCompleted = isStrictlyComplete;
     cleanPayload.fullLessonCompleted = isStrictlyComplete;
     cleanPayload.timestamp = cleanPayload.timestamp || new Date().toISOString();
 
-    // Clear saved resume progress once the full quiz is submitted
-    if (isStrictlyComplete) {
+    if (!isStrictlyComplete) {
+      suppressPartialCompletionBadge();
+    } else {
       try {
         localStorage.removeItem(PROGRESS_KEY);
       } catch (e) {}
@@ -128,15 +171,37 @@
         if (urlStr.includes("script.google.com") && init && typeof init.body === "string") {
           const parsed = JSON.parse(init.body);
           if (parsed && ("lessonCompleted" in parsed || "score" in parsed)) {
+            const detectedBank = detectFullBankSize();
+            if (detectedBank > 0 && !parsed.fullLessonQuestions) {
+              parsed.fullLessonQuestions = detectedBank;
+            }
             const strictDone = evaluateStrictCompletion(parsed);
             parsed.lessonCompleted = strictDone;
             parsed.fullLessonCompleted = strictDone;
+            if (!strictDone) suppressPartialCompletionBadge();
             init = Object.assign({}, init, { body: JSON.stringify(parsed) });
           }
         }
       } catch (e) {}
       return originalFetch.apply(this, arguments);
     };
+  }
+
+  // Replace any false "Full Lesson Completed" badge on screen if attempt was partial
+  function suppressPartialCompletionBadge() {
+    setTimeout(function () {
+      document.querySelectorAll("div, span, p, h3, h4, .badge").forEach(function (el) {
+        if (el.children.length > 2) return;
+        const txt = el.textContent || "";
+        if (/Full Lesson Completed|முழுப் பாடமும் நிறைவு செய்யப்பட்டது/i.test(txt)) {
+          el.innerHTML =
+            "⚠️ <b>Partial Attempt (பகுதி பயிற்சி):</b> அனைத்து வினாக்களையும் முடித்தால் மட்டுமே Full Lesson Completed எனப் பதிவாகும்.";
+          el.style.background = "#fef3c7";
+          el.style.color = "#92400e";
+          el.style.borderColor = "#f59e0b";
+        }
+      });
+    }, 100);
   }
 
   // --------------------------------------------------------------------------
@@ -171,7 +236,6 @@
             }
           } catch (err) {}
         }
-        // Fallback to standard naming if HEAD is blocked locally
         window.location.href = `unit-test${num}.html`;
       },
       true
@@ -179,14 +243,12 @@
   }
 
   function setupUnitTestStartupSafeguard() {
-    // Provide safe fallback for downloadDetailedPDF in case duplicate declaration broke inline script
     if (typeof window.downloadDetailedPDF !== "function") {
       window.downloadDetailedPDF = function () {
         window.print();
       };
     }
 
-    // Ensure Start button always works even if an earlier script error prevented event binding
     setTimeout(function () {
       const startBtn =
         document.getElementById("startBtn") ||
@@ -198,10 +260,9 @@
       if (!startBtn) return;
 
       startBtn.addEventListener("click", function () {
-        // Auto-save profile right as quiz starts
         saveCurrentProfileFromInputs();
+        enforceAllQuestionsDefault();
 
-        // If quiz container is still hidden 250ms after click, force-open it cleanly
         setTimeout(function () {
           const quizBox =
             document.getElementById("quizScreen") ||
@@ -281,7 +342,6 @@
       }
     });
 
-    // Also handle radio buttons / pill buttons for 10 / 20 / All
     document.querySelectorAll('input[type="radio"]').forEach(function (radio) {
       const val = (radio.value || "").trim().toLowerCase();
       if (val === "all" || val === "full") {
@@ -295,7 +355,6 @@
 
     replacePartialNoticeText(document.body);
 
-    // Watch dynamically rendered screens (Result screen, PDF preview, modals)
     const observer = new MutationObserver(function (mutations) {
       mutations.forEach(function (m) {
         m.addedNodes.forEach(function (n) {
@@ -386,7 +445,6 @@
       if (f.secEl && !f.secEl.value) setFieldValue(f.secEl, saved.sec);
       if (f.schoolEl && !f.schoolEl.value) setFieldValue(f.schoolEl, saved.school);
 
-      // Show a clean "Logged in as <Student>" chip with a Change Student button
       if (saved.name && f.nameEl && f.nameEl.parentElement) {
         const badge = document.createElement("div");
         badge.id = "nmmsStudentBadge";
@@ -443,12 +501,7 @@
   };
 
   function setupAutoProgressTracker() {
-    // Automatically track progress whenever user clicks Next / option buttons inside a quiz
-    document.addEventListener("click", function (e) {
-      const target = e.target;
-      if (!target) return;
-
-      // Detect question number indicator on screen (e.g., "Question 12 / 90" or "Q.12" or "வினா 12")
+    document.addEventListener("click", function () {
       const qCounter =
         document.getElementById("qNum") ||
         document.getElementById("questionNumber") ||
@@ -494,13 +547,11 @@
 
     document.getElementById("nmmsResumeBtn").onclick = function () {
       bar.remove();
-      // 1. Call native resume hook if the page defines it
       if (typeof window.resumeQuizFromSaved === "function") {
         window.resumeQuizFromSaved(saved);
         return;
       }
 
-      // 2. Otherwise auto-start quiz and step forward to saved.currentIndex
       const startBtn =
         document.getElementById("startBtn") ||
         document.getElementById("startQuizBtn") ||
@@ -518,7 +569,6 @@
           window.renderQuestion(saved.currentIndex);
           return;
         }
-        // Step through Next button if direct index function is scoped privately
         const nextBtn =
           document.getElementById("nextBtn") ||
           Array.from(document.querySelectorAll("button")).find(function (b) {
@@ -588,7 +638,6 @@
         combo.value = langCode;
         combo.dispatchEvent(new Event("change"));
       } else {
-        // Set googtrans cookie and reload if widget hasn't mounted combo yet
         document.cookie = `googtrans=/en/${langCode}; path=/`;
         document.cookie = `googtrans=/en/${langCode}; domain=.${location.hostname}; path=/`;
         location.reload();
@@ -602,7 +651,6 @@
       triggerGoogleTranslate("en");
     };
 
-    // Auto-apply Tamil if student previously chose Tamil
     const pref = localStorage.getItem(PREF_LANG_KEY);
     if (pref === "ta" && !document.cookie.includes("googtrans=/en/ta")) {
       setTimeout(function () {
