@@ -1,0 +1,1594 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NMMS Unit Test 5 - SAT (50 Qs)</title>
+<style>
+  :root {
+    --bg: #f0f4ff;
+    --card: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --primary: #4f46e5;
+    --primary-hover: #4338ca;
+    --secondary: #0ea5e9;
+    --success: #10b981;
+    --success-bg: #d1fae5;
+    --danger: #ef4444;
+    --danger-bg: #fee2e2;
+    --warning: #f59e0b;
+    --border: #e2e8f0;
+    --shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08);
+  }
+  [data-theme="dark"] {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --primary: #6366f1;
+    --primary-hover: #818cf8;
+    --success-bg: #064e3b;
+    --danger-bg: #7f1d1d;
+    --border: #334155;
+    --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.4);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, 'Noto Sans Tamil', sans-serif; }
+  body { background: var(--bg); color: var(--text); min-height: 100vh; padding: 14px; transition: background 0.3s, color 0.3s; }
+  .app { max-width: 720px; margin: 0 auto; position: relative; z-index: 2; }
+  .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 8px; }
+  .brand { font-weight: 800; font-size: 1.05rem; color: var(--primary); display: flex; align-items: center; gap: 6px; }
+  .icon-btn { background: var(--card); border: 1px solid var(--border); color: var(--text); padding: 8px 12px; border-radius: 10px; cursor: pointer; font-size: 0.9rem; font-weight: 600; box-shadow: 0 2px 5px rgba(0,0,0,0.04); transition: transform 0.15s; }
+  .icon-btn:active { transform: scale(0.95); }
+  .card { background: var(--card); border-radius: 18px; padding: 22px; box-shadow: var(--shadow); border: 1px solid var(--border); margin-bottom: 16px; }
+  .hero-badge { display: inline-block; background: linear-gradient(135deg, var(--primary), var(--secondary)); color: #fff; padding: 4px 12px; border-radius: 99px; font-size: 0.8rem; font-weight: 700; margin-bottom: 10px; }
+  h1 { font-size: 1.35rem; line-height: 1.4; margin-bottom: 6px; }
+  .subtitle { color: var(--muted); font-size: 0.92rem; margin-bottom: 14px; }
+  .creator-pill { display: inline-block; background: var(--bg); border: 1px solid var(--border); padding: 6px 12px; border-radius: 10px; font-size: 0.8rem; font-weight: 700; color: var(--primary); margin-bottom: 16px; }
+  .form-group { margin-bottom: 14px; }
+  label { display: block; font-size: 0.88rem; font-weight: 700; margin-bottom: 6px; color: var(--text); }
+  input[type="text"], select { width: 100%; padding: 12px 14px; border-radius: 12px; border: 1.5px solid var(--border); background: var(--bg); color: var(--text); font-size: 0.95rem; outline: none; }
+  input[type="text"]:focus, select:focus { border-color: var(--primary); }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .mode-card { border: 2px solid var(--border); border-radius: 14px; padding: 14px; cursor: pointer; transition: 0.2s; background: var(--bg); }
+  .mode-card.active { border-color: var(--primary); background: rgba(79, 70, 229, 0.08); }
+  .mode-title { font-weight: 800; font-size: 0.95rem; margin-bottom: 4px; }
+  .mode-desc { font-size: 0.78rem; color: var(--muted); line-height: 1.35; }
+  .btn { width: 100%; padding: 14px; border: none; border-radius: 12px; font-size: 1rem; font-weight: 700; cursor: pointer; transition: 0.2s; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+  .btn-primary { background: linear-gradient(135deg, var(--primary), #6366f1); color: #fff; box-shadow: 0 4px 14px rgba(79, 70, 229, 0.35); }
+  .btn-primary:hover { filter: brightness(1.06); }
+  .btn-secondary { background: var(--bg); color: var(--text); border: 1.5px solid var(--border); }
+  .btn-success { background: var(--success); color: #fff; }
+  .btn-pdf { background: #dc2626; color: #fff; }
+  .btn-warning { background: var(--warning); color: #fff; }
+  .btn-whatsapp { background: #25D366; color: #fff; }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .hidden { display: none !important; }
+
+  /* HUD */
+  .hud { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .pill { background: var(--bg); border: 1px solid var(--border); padding: 6px 12px; border-radius: 99px; font-size: 0.85rem; font-weight: 700; display: inline-flex; align-items: center; gap: 5px; }
+  .pill.streak { background: #fef3c7; color: #b45309; border-color: #fde68a; }
+  .pill.timer { background: #e0f2fe; color: #0369a1; border-color: #bae6fd; }
+  .pill.timer.low { background: var(--danger-bg); color: var(--danger); animation: pulse 1s infinite; }
+  @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+
+  .progress-wrap { width: 100%; height: 9px; background: var(--border); border-radius: 99px; overflow: hidden; margin-bottom: 16px; }
+  .progress-bar { height: 100%; width: 0%; background: linear-gradient(90deg, var(--primary), var(--secondary)); transition: width 0.35s ease; }
+
+  .q-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 14px; }
+  .q-num { font-size: 0.82rem; font-weight: 800; color: var(--primary); text-transform: uppercase; letter-spacing: 0.5px; }
+  .q-text { font-size: 1.08rem; font-weight: 700; line-height: 1.55; white-space: pre-line; margin-top: 4px; }
+  .bookmark-btn { background: none; border: none; font-size: 1.4rem; cursor: pointer; color: var(--muted); transition: transform 0.2s; }
+  .bookmark-btn.saved { color: var(--warning); transform: scale(1.15); }
+
+  .options { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+  .opt-btn { width: 100%; text-align: left; padding: 13px 15px; border-radius: 13px; border: 2px solid var(--border); background: var(--bg); color: var(--text); font-size: 0.98rem; font-weight: 600; cursor: pointer; display: flex; align-items: flex-start; gap: 10px; transition: all 0.2s; line-height: 1.4; }
+  .opt-btn:hover:not(:disabled) { border-color: var(--primary); transform: translateY(-1px); }
+  .opt-letter { min-width: 28px; height: 28px; border-radius: 8px; background: var(--card); border: 1px solid var(--border); display: inline-flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.85rem; color: var(--primary); }
+  .opt-btn.selected { border-color: var(--primary); background: rgba(79, 70, 229, 0.12); }
+  .opt-btn.correct { border-color: var(--success) !important; background: var(--success-bg) !important; color: var(--text); }
+  .opt-btn.correct .opt-letter { background: var(--success); color: #fff; border-color: var(--success); }
+  .opt-btn.wrong { border-color: var(--danger) !important; background: var(--danger-bg) !important; }
+  .opt-btn.wrong .opt-letter { background: var(--danger); color: #fff; border-color: var(--danger); }
+  .opt-btn.eliminated { opacity: 0.22; pointer-events: none; text-decoration: line-through; }
+
+  .feedback-box { padding: 12px 14px; border-radius: 12px; font-size: 0.92rem; font-weight: 700; margin-bottom: 14px; display: none; }
+  .feedback-box.show { display: block; animation: fadeIn 0.25s ease; }
+  .feedback-box.ok { background: var(--success-bg); color: var(--success); border: 1px solid var(--success); }
+  .feedback-box.bad { background: var(--danger-bg); color: var(--danger); border: 1px solid var(--danger); }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  .action-row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .action-row .btn { flex: 1; min-width: 140px; padding: 12px; font-size: 0.92rem; }
+  .lifeline-bar { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+  .chip-btn { padding: 7px 12px; border-radius: 10px; border: 1.5px solid var(--border); background: var(--card); color: var(--text); font-size: 0.82rem; font-weight: 700; cursor: pointer; }
+  .chip-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  /* Palette */
+  .palette-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(42px, 1fr)); gap: 7px; margin-top: 12px; max-height: 240px; overflow-y: auto; padding: 4px; }
+  .pal-item { padding: 8px 0; border-radius: 8px; border: 1.5px solid var(--border); background: var(--bg); color: var(--text); font-weight: 700; font-size: 0.85rem; cursor: pointer; position: relative; }
+  .pal-item.current { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(79,70,229,0.25); }
+  .pal-item.ans-ok { background: var(--success); color: #fff; border-color: var(--success); }
+  .pal-item.ans-bad { background: var(--danger); color: #fff; border-color: var(--danger); }
+  .pal-item.ans-done { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .pal-item.bmk::after { content: "★"; position: absolute; top: -5px; right: -3px; font-size: 0.7rem; color: var(--warning); }
+
+  /* Result */
+  .score-ring { width: 140px; height: 140px; border-radius: 50%; margin: 10px auto 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; background: conic-gradient(var(--primary) var(--deg, 0deg), var(--border) 0deg); position: relative; }
+  .score-ring::before { content: ""; position: absolute; inset: 12px; background: var(--card); border-radius: 50%; }
+  .score-ring-inner { position: relative; z-index: 1; text-align: center; }
+  .score-pct { font-size: 1.8rem; font-weight: 900; color: var(--primary); }
+  .score-sub { font-size: 0.78rem; color: var(--muted); font-weight: 700; }
+  .rank-badge { text-align: center; font-size: 1.15rem; font-weight: 800; margin-bottom: 14px; }
+  .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 18px; }
+  .stat-box { background: var(--bg); padding: 12px; border-radius: 12px; text-align: center; border: 1px solid var(--border); }
+  .stat-val { font-size: 1.25rem; font-weight: 800; }
+  .stat-lbl { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
+
+  .review-tabs { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+  .tab-btn { padding: 7px 12px; border-radius: 99px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 0.82rem; font-weight: 700; cursor: pointer; }
+  .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .rev-item { border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 10px; background: var(--bg); font-size: 0.9rem; }
+  .rev-q { font-weight: 700; margin-bottom: 6px; white-space: pre-line; }
+  .rev-ans { font-size: 0.85rem; line-height: 1.5; }
+  .leaderboard-list { list-style: none; margin-top: 8px; }
+  .leaderboard-list li { display: flex; justify-content: space-between; padding: 8px 10px; border-bottom: 1px solid var(--border); font-size: 0.88rem; }
+  .footer-credit { text-align: center; font-size: 0.8rem; color: var(--muted); padding: 12px 6px 20px; font-weight: 700; }
+  #confettiCanvas { position: fixed; inset: 0; pointer-events: none; z-index: 999; }
+
+  /* PRINT / PDF DETAILED REPORT STYLES */
+  #printReport { display: none; }
+  @media print {
+    @page { size: A4; margin: 12mm; }
+    body { background: #ffffff !important; color: #000000 !important; padding: 0 !important; }
+    .app, #confettiCanvas, #certCanvas { display: none !important; }
+    #printReport { display: block !important; color: #000000; font-size: 11pt; line-height: 1.45; }
+    .pr-header { text-align: center; border-bottom: 2px solid #000; padding-bottom: 10px; margin-bottom: 12px; }
+    .pr-header h2 { font-size: 15pt; margin-bottom: 4px; }
+    .pr-header p { font-size: 10pt; margin: 2px 0; }
+    .pr-meta { width: 100%; border-collapse: collapse; margin-bottom: 14px; font-size: 10pt; }
+    .pr-meta td { border: 1px solid #000; padding: 6px 8px; }
+    .pr-table { width: 100%; border-collapse: collapse; font-size: 9.5pt; }
+    .pr-table th, .pr-table td { border: 1px solid #000; padding: 6px; text-align: left; vertical-align: top; }
+    .pr-table th { background: #eeeeee !important; font-weight: bold; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .pr-table tr { page-break-inside: avoid; }
+    .pr-qtext { white-space: pre-line; font-weight: 600; }
+    .pr-ok { font-weight: bold; }
+    .pr-bad { font-weight: bold; text-decoration: underline; }
+    .pr-footer { margin-top: 16px; padding-top: 8px; border-top: 1px solid #000; display: flex; justify-content: space-between; font-size: 9pt; font-weight: bold; }
+  }
+  @media (max-width: 520px) { .grid-2 { grid-template-columns: 1fr; } }
+
+  .exp-callout { margin-top: 8px; padding: 9px 12px; border-radius: 10px; background: rgba(79, 70, 229, 0.09); border-left: 3.5px solid var(--primary); color: var(--text); font-size: 0.85rem; font-weight: 600; line-height: 1.5; white-space: pre-line; }
+  .rev-exp { margin-top: 8px; padding: 8px 11px; border-radius: 9px; background: var(--card); border-left: 3.5px solid var(--primary); font-size: 0.83rem; line-height: 1.5; color: var(--text); white-space: pre-line; }
+  .rev-exp.hide-exp { display: none; }
+  .pr-exp { display: block; margin-top: 4px; font-size: 8.5pt; color: #333; font-style: italic; }
+
+</style>
+<script src="config.js"></script>
+</head>
+<body>
+<canvas id="confettiCanvas"></canvas>
+
+<div class="app">
+  <div class="topbar">
+    <div class="brand">📝 NMMS அலகுத் தேர்வு</div>
+    <div style="display:flex; gap:6px;">
+      <a href="unittest.html" class="icon-btn" style="text-decoration:none;" title="அனைத்து பாடங்கள்">🏠 முகப்பு</a>
+      <button class="icon-btn lang-btn" id="langBtn" onclick="nmmsToggleLang()">🌐 English</button>
+      <button class="icon-btn" id="soundBtn" onclick="toggleSound()" title="ஒலி">🔊</button>
+      <button class="icon-btn" id="themeBtn" onclick="toggleTheme()" title="வண்ண அமைப்பு">🌙</button>
+    </div>
+  </div>
+
+  <!-- START SCREEN -->
+  <div id="startScreen" class="card">
+    <span class="hero-badge">NMMS SAT • அலகுத் தேர்வு 5 • வட்ட அளவைகள் • வேதி மாற்றங்கள் • பணம் & அரசியல்</span>
+    <h1>NMMS அலகுத் தேர்வு - 5 (SAT: கணிதம், அறிவியல், சமூக அறிவியல்)</h1>
+    <p class="subtitle">மொத்தம் 50 முக்கிய SAT வினாக்கள் (கணிதம் 10 + அறிவியல் 20 + சமூக அறிவியல் 20)</p>
+    <div class="creator-pill">👨‍🏫 Prepared by: RAMACHANDRAN TS, ELT, GHSS ERASAKKANAYAKANUR</div>
+
+    <div class="grid-2">
+      <div class="form-group">
+        <label>மாணவர் பெயர் (Student Name)</label>
+        <input type="text" id="studentName" placeholder="உங்கள் பெயரை உள்ளிடவும்">
+      </div>
+      <div class="form-group">
+        <label>பள்ளி பெயர் (School Name)</label>
+        <input type="text" id="schoolName" placeholder="எ.கா: GHSS ERASAKKANAYAKANUR">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>தேர்வு முறையைத் தேர்ந்தெடுக்கவும்</label>
+      <div class="grid-2">
+        <div class="mode-card active" id="modePractice" onclick="selectMode('practice')">
+          <div class="mode-title">🎯 பயிற்சி முறை (Practice)</div>
+          <div class="mode-desc">உடனடி விடை சரிபார்ப்பு, 50:50 உதவி, தொடர் வெற்றி (Streak) புள்ளிகள்.</div>
+        </div>
+        <div class="mode-card" id="modeExam" onclick="selectMode('exam')">
+          <div class="mode-title">⏱️ தேர்வு முறை (Exam)</div>
+          <div class="mode-desc">நேரக்கட்டுப்பாடு (1 நிமிடம்/வினா), இறுதியில் முழு மதிப்பெண் & PDF அறிக்கை.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="form-group">
+        <label>வினாக்களின் எண்ணிக்கை</label>
+        <select id="qCount">
+          <option value="10">10 வினாக்கள் (கணிதம் மட்டும்)</option>
+          <option value="20">20 வினாக்கள் (விரைவுப் பயிற்சி)</option>
+          <option value="30">30 வினாக்கள் (சிறப்புப் பயிற்சி)</option>
+          <option value="50" selected>அனைத்து 50 வினாக்கள் (முழு அலகுத் தேர்வு)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>வினா வரிசை</label>
+        <select id="qOrder">
+          <option value="shuffle">கலந்து வரவும் (Shuffle)</option>
+          <option value="seq">வரிசைப்படி (1 முதல் 50)</option>
+        </select>
+      </div>
+    </div>
+
+    <div style="font-size:0.8rem; color:var(--success); font-weight:700; margin:-4px 0 12px;">✅ 10 அல்லது 20 வினாக்கள் முடித்தாலே இப்பாடம் முழுமையாக நிறைவு செய்யப்பட்டதாகக் (Full Lesson Completed) கணக்கிடப்படும்.</div>
+    <button class="btn btn-primary" onclick="startQuiz()">🚀 தேர்வைத் தொடங்கு</button>
+
+    <div id="leaderboardCard" style="margin-top:18px; display:none;">
+      <label>🏅 உங்கள் சிறந்த மதிப்பெண்கள் (High Scores)</label>
+      <ul class="leaderboard-list" id="leaderboardList"></ul>
+    </div>
+  </div>
+
+  <!-- QUIZ SCREEN -->
+  <div id="quizScreen" class="hidden">
+    <div class="card">
+      <div class="hud">
+        <span class="pill" id="hudProgress">வினா 1 / 20</span>
+        <span class="pill streak" id="hudStreak">🔥 0</span>
+        <span class="pill" id="hudXP">⭐ 0 XP</span>
+        <span class="pill timer" id="hudTimer">⏱️ 00:00</span>
+      </div>
+      <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+
+      <div class="lifeline-bar">
+        <button class="chip-btn" id="btn5050" onclick="use5050()">💡 50:50 (<span id="left5050">3</span>)</button>
+        <button class="chip-btn" onclick="togglePalette()">📋 வினாப் பட்டியல்</button>
+        <button class="chip-btn" onclick="confirmQuit()" style="margin-left:auto; color:var(--danger);">✖ வெளியேறு</button>
+      </div>
+
+      <div id="paletteBox" class="hidden" style="margin-bottom:14px; padding:10px; background:var(--bg); border-radius:12px; border:1px solid var(--border);">
+        <div style="font-size:0.8rem; font-weight:700; color:var(--muted);">வினா எண்ணை அழுத்தி நேரடியாகச் செல்லவும்:</div>
+        <div class="palette-grid" id="paletteGrid"></div>
+      </div>
+
+      <div class="q-header">
+        <div>
+          <div class="q-num" id="qNumberLabel">வினா எண் 1</div>
+          <div id="trStatusPill" class="hidden" style="display:none; font-size:0.74rem; font-weight:800; color:var(--primary); background:var(--bg); border:1px solid var(--border); padding:2px 9px; border-radius:99px; margin-bottom:6px;">🌐 English Mode</div>
+    <div class="q-text" id="qText"></div>
+          <img id="qImg" class="hidden" style="max-width:100%; max-height:240px; border-radius:10px; margin-top:10px; border:1px solid var(--border);" alt="Question diagram">
+        </div>
+        <button class="bookmark-btn" id="bookmarkBtn" onclick="toggleBookmark()" title="குறித்து வைக்கவும்">☆</button>
+      </div>
+
+      <div class="options" id="optionsBox"></div>
+      <div class="feedback-box" id="feedbackBox"></div>
+
+      <div class="action-row">
+        <button class="btn btn-secondary" id="prevBtn" onclick="prevQuestion()">⬅ முந்தைய</button>
+        <button class="btn btn-primary" id="nextBtn" onclick="nextQuestion()">அடுத்தது ➡</button>
+        <button class="btn btn-success hidden" id="submitBtn" onclick="finishQuiz()">✅ சமர்ப்பி (Submit)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESULT SCREEN -->
+  <div id="resultScreen" class="hidden">
+    <div class="card" style="text-align:center;">
+      <span class="hero-badge">தேர்வு முடிவு (Result)</span>
+      <div class="score-ring" id="scoreRing">
+        <div class="score-ring-inner">
+          <div class="score-pct" id="resPct">0%</div>
+          <div class="score-sub" id="resFrac">0 / 0</div>
+        </div>
+      </div>
+      <div class="rank-badge" id="resRank"></div>
+      <div id="lessonCompleteBadge" style="display:inline-block; margin:8px auto 4px; padding:7px 14px; border-radius:99px; background:var(--success-bg); color:var(--success); font-weight:800; font-size:0.85rem; border:1px solid var(--success);">✅ முழுப் பாடமும் நிறைவு செய்யப்பட்டது! (Full Lesson Completed)</div>
+      <div id="cloudSyncStatus" style="display:none; font-size:0.85rem; font-weight:700; margin-bottom:12px; padding:8px 12px; border-radius:10px; background:var(--bg); border:1px solid var(--border);"></div>
+
+      <div class="stats-grid">
+        <div class="stat-box"><div class="stat-val" style="color:var(--success)" id="statCorrect">0</div><div class="stat-lbl">சரியானவை</div></div>
+        <div class="stat-box"><div class="stat-val" style="color:var(--danger)" id="statWrong">0</div><div class="stat-lbl">தவறானவை</div></div>
+        <div class="stat-box"><div class="stat-val" style="color:var(--warning)" id="statStreak">0</div><div class="stat-lbl">அதிகபட்ச Streak 🔥</div></div>
+        <div class="stat-box"><div class="stat-val" style="color:var(--primary)" id="statTime">00:00</div><div class="stat-lbl">எடுத்த நேரம் ⏱️</div></div>
+      </div>
+
+      <div class="action-row" style="margin-bottom:10px;">
+        <button class="btn btn-pdf" onclick="downloadDetailedPDF()">📄 விரிவான அறிக்கை (PDF)</button>
+        <button class="btn btn-success" onclick="downloadCertificate()">📜 சான்றிதழ் (PNG)</button>
+      </div>
+      <div class="action-row" style="margin-bottom:10px;">
+        <button class="btn btn-whatsapp" onclick="shareWhatsApp()">📲 WhatsApp பகிர்வு</button>
+        <button class="btn btn-warning hidden" id="retryWrongBtn" onclick="retryWrongOnly()">🔁 தவறானவற்றை மட்டும் மீண்டும் செய்</button>
+      </div>
+      <div class="action-row">
+        <button class="btn btn-primary" onclick="goHome()">🏠 முகப்பு / புதிய தேர்வு</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <label style="margin-bottom:10px;">📖 விடை ஆய்வு (Answer Review)</label>
+      <div class="review-tabs">
+        <button class="tab-btn active" onclick="renderReview('all', this)">அனைத்தும்</button>
+        <button class="tab-btn" onclick="renderReview('wrong', this)">தவறானவை</button>
+        <button class="tab-btn" onclick="renderReview('correct', this)">சரியானவை</button>
+        <button class="tab-btn" onclick="renderReview('bookmarked', this)">குறித்தவை ★</button>
+        <button class="tab-btn" style="border-color:var(--primary); color:var(--primary);" onclick="toggleAllExplanations(this)">💡 விளக்கம்: ON</button>
+      </div>
+      <div id="reviewList"></div>
+    </div>
+  </div>
+
+  <div class="footer-credit">
+    Designed & Compiled by: RAMACHANDRAN TS, ELT, GHSS ERASAKKANAYAKANUR
+  </div>
+</div>
+
+<!-- PRINTABLE DETAILED REPORT (FOR PDF DOWNLOAD) -->
+<div id="printReport"></div>
+
+<canvas id="certCanvas" width="1200" height="800" class="hidden"></canvas>
+
+<script>
+const CREATOR_NAME = "RAMACHANDRAN TS, ELT, GHSS ERASAKKANAYAKANUR";
+const LESSON_TITLE = "NMMS அலகுத் தேர்வு - 5 (SAT: கணிதம், அறிவியல், சமூக அறிவியல்)";
+const LESSON_SHORT = "Unit Test 5 - SAT (50 Qs)";
+const STORAGE_KEY = "nmms_ut5_scores";
+
+const QUESTION_BANK = [
+  {
+    "id": 51,
+    "q": "7 செ.மீ ஆரமுள்ள வட்டத்தின் துல்லியமான சுற்றளவு என்ன?",
+    "o": [
+      "14π cm",
+      "44 cm",
+      "43.96 cm",
+      "154 cm"
+    ],
+    "a": 0,
+    "exp": "சுற்றளவு C = 2πr = 2 × π × 7 = 14π cm (π வடிவில் துல்லியமான மதிப்பு)."
+  },
+  {
+    "id": 52,
+    "q": "வட்டத்தின் சுற்றளவிற்கும் அதன் ஆரத்தின் இருமடங்கிற்கும் இடையேயுள்ள விகிதம் ________.",
+    "o": [
+      "1 : 2r",
+      "1 : 2",
+      "π",
+      "2 : r"
+    ],
+    "a": 2,
+    "exp": "சுற்றளவு / (2 × ஆரம்) = 2πr / 2r = π."
+  },
+  {
+    "id": 53,
+    "q": "42 cm விட்டமுள்ள வட்டவடிவ தோசையை சகோதரர்கள் மூவர் சமமாகப் பகிர்ந்து கொள்கின்றனர். ஒவ்வொருவரும் பெறக்கூடிய தோசையின் பரப்பளவு என்ன?",
+    "o": [
+      "1848 ச.செ.மீ",
+      "462 ச.செ.மீ",
+      "588π ச.செ.மீ",
+      "308 ச.செ.மீ"
+    ],
+    "a": 1,
+    "exp": "விட்டம் = 42 cm ⇒ ஆரம் r = 21 cm. மொத்தப் பரப்பு = (22/7)×21×21 = 1386 ச.செ.மீ. ஒருவரின் பங்கு = 1386 ÷ 3 = 462 ச.செ.மீ."
+  },
+  {
+    "id": 54,
+    "q": "வட்டகோணப்பகுதியின் விட்டம் 30 மீ, சுற்றளவு 44 மீ எனில் வில்லின் நீளம் ________.",
+    "o": [
+      "74 மீ",
+      "1320 மீ",
+      "16 மீ",
+      "14 மீ"
+    ],
+    "a": 3,
+    "exp": "சுற்றளவு P = l + d ⇒ 44 = l + 30 ⇒ வில்லின் நீளம் l = 44 - 30 = 14 மீ."
+  },
+  {
+    "id": 55,
+    "q": "ஒரே அளவுள்ள வட்ட வடிவத் தாள்கள் ஒன்றன் மேல் ஒன்றாக இணைந்து உருவாகும் முப்பரிமாண உருவம் எது?",
+    "o": [
+      "கோளம்",
+      "கூம்பு",
+      "அரைக்கோளம்",
+      "உருளை"
+    ],
+    "a": 3,
+    "exp": "ஒரே அளவுள்ள வட்டத் தட்டுகளை அடுக்கும்போது 'உருளை' (Cylinder) உருவாகிறது."
+  },
+  {
+    "id": 56,
+    "q": "20 cm ஆரமுள்ள வட்டமானது 4 சம அளவுள்ள வட்டகோணப்பகுதிகளாகப் பிரிக்கப்படுகிறது. அதில் 90° மையக்கோணமுள்ள வட்டவில்லின் நீளம் என்ன?",
+    "o": [
+      "10π cm",
+      "40π cm",
+      "30π cm",
+      "20π cm"
+    ],
+    "a": 0,
+    "exp": "வில்லின் நீளம் l = (θ/360°) × 2πr = (90/360) × 2 × π × 20 = (1/4) × 40π = 10π cm."
+  },
+  {
+    "id": 57,
+    "q": "ஒரு முப்பரிமாண உருவத்தில் 12 முகங்கள், 28 முனைகள் எனில் விளிம்புகளின் எண்ணிக்கை என்ன?",
+    "o": [
+      "18",
+      "38",
+      "42",
+      "16"
+    ],
+    "a": 1,
+    "exp": "ஆய்லர் சூத்திரம்: F + V - E = 2 ⇒ 12 + 28 - E = 2 ⇒ E = 40 - 2 = 38."
+  },
+  {
+    "id": 58,
+    "q": "கீழ்க்கண்டவற்றுள் எது தவறான கூற்று?",
+    "o": [
+      "வட்டகோணப்பகுதியின் மையக்கோணம் இருமடங்கானால் அதன் பரப்பளவு 4 மடங்காகும்.",
+      "வட்டத்தின் விட்டம் இருமடங்கானால் அதன் பரப்பளவு 4 மடங்காகும்.",
+      "சக்கரம் 'கண்டுபிடிப்புகளின் தொட்டில்' எனப்படுகிறது.",
+      "வட்டகோணப்பகுதியின் ஆரம் மும்மடங்கானால் வட்டவில்லின் நீளம் மும்மடங்காகும்."
+    ],
+    "a": 0,
+    "exp": "மையக்கோணம் இருமடங்கானால் வட்டகோணப்பகுதியின் பரப்பளவும் இருமடங்கே ஆகும் (4 மடங்காகாது); எனவே கூற்று 1 தவறு."
+  },
+  {
+    "id": 59,
+    "q": "இப்படத்தில் நிழலிடப்பட்ட பகுதியின் பரப்பு ________.",
+    "img": "data:image/png;base64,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",
+    "o": [
+      "616 cm²",
+      "98 cm²",
+      "154 cm²",
+      "56 cm²"
+    ],
+    "a": 3,
+    "exp": "கால்வட்டப் பரப்பு = (1/4)×(22/7)×14×14 = 154 cm². செங்கோண முக்கோணப் பரப்பு = (1/2)×14×14 = 98 cm². நிழலிடப்பட்ட பரப்பு = 154 - 98 = 56 cm²."
+  },
+  {
+    "id": 60,
+    "q": "பொருத்துக:
+a) வட்டத்தின் சுற்றளவு - i) (1/4)πr²
+b) வட்டத்தின் பரப்பளவு - ii) (π + 2)r
+c) கால்வட்டத்தின் பரப்பளவு - iii) πr²
+d) அரைவட்டத்தின் சுற்றளவு - iv) 2πr
+e) வட்டகோணப்பகுதியின் பரப்பளவு - v) (θ°/360°) × πr²",
+    "o": [
+      "a-iv, b-iii, c-v, d-ii, e-i",
+      "a-iv, b-iii, c-i, d-ii, e-v",
+      "a-iv, b-iii, c-i, d-v, e-iii",
+      "a-iii, b-iv, c-i, d-v, e-v"
+    ],
+    "a": 1,
+    "exp": "வட்டச் சுற்றளவு (iv), வட்டப் பரப்பு (iii), கால்வட்டப் பரப்பு (i), அரைவட்டச் சுற்றளவு (ii), வட்டகோணப் பகுதிப் பரப்பு (v)."
+  },
+  {
+    "id": 61,
+    "q": "வினைவேக மாற்றி பற்றிய கருத்துக்களில் சரியானது எது?",
+    "o": [
+      "வினையின் வேகத்தை மாற்றாது",
+      "வேதிவினைக்கு உட்படும்",
+      "வேதிவினைக்கு உட்படாது (மாற்றமடையாமல் இருக்கும்)",
+      "இயற்பியல் மாற்றத்தை ஏற்படுத்தும்"
+    ],
+    "a": 2,
+    "exp": "வினைவேக மாற்றி (Catalyst) வேதிவினையின் வேகத்தை மாற்றுமே தவிர, வினையின் முடிவில் எவ்வித வேதி மாற்றத்திற்கும் உட்படாது."
+  },
+  {
+    "id": 62,
+    "q": "பின்வருவனவற்றுள் வேதிமாற்றத்தைத் தீர்மானிக்கும் காரணி அல்லாதது எது?",
+    "o": [
+      "மின்சாரம்",
+      "வெப்பம்",
+      "ஒளி",
+      "ஒலி"
+    ],
+    "a": 3,
+    "exp": "வெப்பம், ஒளி, மின்சாரம், வினைவேக மாற்றி ஆகியவை வேதிமாற்றத்தைத் தூண்டும் காரணிகள்; ஒலி அல்ல."
+  },
+  {
+    "id": 63,
+    "q": "வளிமண்டலத்திலுள்ள ஓசோன் மூலக்கூறுகள் சிதைக்கப்படுவது ________ வினைக்கு உதாரணமாகும்.",
+    "o": [
+      "வினைவேக மாற்ற வினைகள்",
+      "ஒளி வேதிவினைகள்",
+      "மின்வேதி வினைகள்",
+      "மின்னாற் பகுத்தல் வினைகள்"
+    ],
+    "a": 1,
+    "exp": "சூரியனின் புற ஊதாக் கதிர்களால் (ஒளி) ஓசோன் மூலக்கூறுகள் சிதைக்கப்படுவது ஒளி வேதிவினை (Photochemical reaction) ஆகும்."
+  },
+  {
+    "id": 64,
+    "q": "தாமிரம் மற்றும் பித்தளைப் பாத்திரங்களின் வெளிப்புறம், பச்சை நிறமாக மாறக் காரணம் ________.",
+    "o": [
+      "அமிலத் தன்மை கொண்ட தாமிர கார்பனேட் மற்றும் தாமிர ஹைட்ராக்ஸைடு உருவாதல்",
+      "அமிலத் தன்மை கொண்ட தாமிர சல்பேட் மற்றும் தாமிர ஹைட்ராக்ஸைடு உருவாதல்",
+      "காரத் தன்மை கொண்ட தாமிர குளோரைடு மற்றும் தாமிர ஆக்ஸைடு உருவாதல்",
+      "காரத் தன்மை கொண்ட தாமிர கார்பனேட் மற்றும் தாமிர ஹைட்ராக்ஸைடு உருவாதல்"
+    ],
+    "a": 3,
+    "exp": "ஈரப்பதமான காற்றுடன் தாமிரம் வினைபுரிந்து காரத் தன்மை கொண்ட தாமிர கார்பனேட் மற்றும் தாமிர ஹைட்ராக்ஸைடு பச்சைப் படலத்தை உருவாக்குகிறது."
+  },
+  {
+    "id": 65,
+    "q": "பின்வருவனவற்றுள் சரியான கூற்று எது?",
+    "o": [
+      "அனைத்து வேதி மாற்றங்களின் பொழுதும் ஒரு புதிய பொருள் உருவாகும். மேலும் இவை நிரந்தர மாற்றம் மற்றும் மீளா மாற்றங்களாகும்.",
+      "அனைத்து வேதி மாற்றங்களின் பொழுதும் ஒரு புதிய பொருள் உருவாகாது.",
+      "அனைத்து இயற்பியல் மாற்றங்களின் பொழுதும் ஒரு புதிய பொருள் உருவாகும்.",
+      "அனைத்து இயற்பியல் மாற்றங்களின் பொழுதும் நிரந்தர மாற்றம் ஏற்படும்."
+    ],
+    "a": 0,
+    "exp": "வேதி மாற்றங்களில் புதிய பொருட்கள் உருவாகின்றன; இவை நிரந்தரமான மற்றும் மீளா மாற்றங்கள் ஆகும்."
+  },
+  {
+    "id": 66,
+    "q": "அடர் சோடியம் குளோரைடு கரைசலுக்கு ________ என்று பெயர்.",
+    "o": [
+      "தரைன்",
+      "மரைன்",
+      "பிரைன் (Brine)",
+      "கிரைன்"
+    ],
+    "a": 2,
+    "exp": "அடர் சோடியம் குளோரைடு (உப்பு) நீர்க்கரைசல் 'பிரைன் கரைசல்' எனப்படும்."
+  },
+  {
+    "id": 67,
+    "q": "நறுக்கிய ஆப்பிள், உருளைக் கிழங்கு நிறம் மாறக் காரணமான நிறமிப் பொருளுக்கு ________ என்று பெயர்.",
+    "o": [
+      "குளோரோஃபில்",
+      "ஹீமோகுளோபின்",
+      "மெலனின்",
+      "சாந்தோஃபில்"
+    ],
+    "a": 2,
+    "exp": "பழங்களில் உள்ள நொதிகள் காற்றிலுள்ள ஆக்சிஜனுடன் வினைபுரிந்து 'மெலனின்' எனும் பழுப்பு நிறமியை உருவாக்குகின்றன."
+  },
+  {
+    "id": 68,
+    "q": "பின்வருவனவற்றுள் பொருந்தாதது எது? (முட்டை உடைதல், தீக்குச்சி எரிதல், காய் கனியாதல், ஒளிச்சேர்க்கை)",
+    "o": [
+      "தீக்குச்சி எரிதல்",
+      "காய் கனியாதல்",
+      "முட்டை உடைதல்",
+      "ஒளிச்சேர்க்கை"
+    ],
+    "a": 2,
+    "exp": "முட்டை உடைதல் இயற்பியல் மாற்றம்; மற்ற மூன்றும் வேதி மாற்றங்கள்."
+  },
+  {
+    "id": 69,
+    "q": "பின்வருவனவற்றுள் இயல் நிலையில் (சேர்க்கும் போதே உடனடியாக) நிகழும் வினை எது?",
+    "o": [
+      "சில்வர் நைட்ரேட் (AgNO₃) + சோடியம் குளோரைடு (NaCl) வினைபடுதல்.",
+      "சுட்ட சுண்ணாம்பு (CaO) + நீர் (H₂O) வினைபடுதல்.",
+      "நீர் மின்னாற்பகுப்படைந்து H₂, O₂ ஆகப் பிரிகையடைதல்.",
+      "லெட் நைட்ரேட் சிதைதல்."
+    ],
+    "a": 0,
+    "exp": "சில்வர் நைட்ரேட் மற்றும் சோடியம் குளோரைடு கரைசல்களை ஒன்றாகக் கலக்கும்போதே இயல் நிலையில் உடனடியாக வெண்மை வீழ்படிவு உருவாகிறது."
+  },
+  {
+    "id": 70,
+    "q": "பொருத்துக:
+a) துருப்பிடித்தல் - i) ஒளிச்சேர்க்கை
+b) மின்னாற்பகுத்தல் - ii) ஹேபர்முறை
+c) வெப்ப வேதிவினை - iii) இரும்பு
+d) ஒளி வேதிவினை - iv) பிரைன்
+e) வினைவேக மாற்றம் - v) சுண்ணாம்புக்கல் சிதைவடைதல்",
+    "o": [
+      "a-ii, b-v, c-iv, d-i, e-iii",
+      "a-iii, b-iv, c-v, d-i, e-ii",
+      "a-i, b-ii, c-iv, d-iii, e-v",
+      "a-i, b-iii, c-iv, d-ii, e-v"
+    ],
+    "a": 1,
+    "exp": "துருப்பிடித்தல் (இரும்பு - iii), மின்னாற்பகுத்தல் (பிரைன் - iv), வெப்ப வேதிவினை (சுண்ணாம்புக்கல் சிதைவு - v), ஒளி வினை (ஒளிச்சேர்க்கை - i), வினைவேக மாற்றம் (ஹேபர் முறை - ii)."
+  },
+  {
+    "id": 71,
+    "q": "பின்வருவனவற்றுள் வெப்ப வேதிவினை எது?",
+    "o": [
+      "சில்வர் நைட்ரேட் + சோடியம் குளோரைடு வினை",
+      "சுட்ட சுண்ணாம்பு + நீர் வினை",
+      "நீர் மின்னாற்பகுப்படைதல்",
+      "லெட் நைட்ரேட் சிதைதல்"
+    ],
+    "a": 3,
+    "exp": "லெட் நைட்ரேட்டை வெப்பப்படுத்தும்போது சிதைவடைவது வெப்ப வேதிவினை (Thermolysis) ஆகும்."
+  },
+  {
+    "id": 72,
+    "q": "பின்வருவனவற்றுள் ஒளி ஆற்றலால் நிகழும் வேதிவினை எது?",
+    "o": [
+      "தாவரங்கள் உணவு தயாரித்தல் (ஒளிச்சேர்க்கை)",
+      "ஹேபர் முறையில் அம்மோனியா தயாரித்தல்",
+      "சூரிய தகடுகளின் உதவியுடன் மின் உற்பத்தி செய்தல்",
+      "அனைத்தும்"
+    ],
+    "a": 0,
+    "exp": "தாவரங்கள் சூரிய ஒளி ஆற்றலைப் பயன்படுத்தி உணவு தயாரிக்கும் ஒளிச்சேர்க்கை ஒரு ஒளி வேதிவினையாகும்."
+  },
+  {
+    "id": 73,
+    "q": "பின்வருவனவற்றுள் எத்தனை இயற்பியல் மாற்றங்கள் உள்ளன?
+(உருகுதல், உறைதல், துருப்பிடித்தல், கொதித்தல், நொதித்தல், தயிராதல், ஆவிசுருங்குதல்)",
+    "o": [
+      "5",
+      "6",
+      "4",
+      "7"
+    ],
+    "a": 2,
+    "exp": "உருகுதல், உறைதல், கொதித்தல், ஆவிசுருங்குதல் ஆகிய 4-ம் நிலை மாற்றங்கள் (இயற்பியல் மாற்றங்கள்); மற்ற 3-ம் வேதி மாற்றங்கள்."
+  },
+  {
+    "id": 74,
+    "q": "ஹேபர் முறையில் அமோனியா தயாரிக்கப் பயன்படும் வினைவேகமாற்றி எது?",
+    "o": [
+      "என்சைம் மற்றும் ஈஸ்ட்",
+      "இரும்பு",
+      "நிக்கல்",
+      "பூஞ்சைகள்"
+    ],
+    "a": 1,
+    "exp": "ஹேபர் முறையில் நைட்ரஜன் மற்றும் ஹைட்ரஜனிலிருந்து அம்மோனியா தயாரிக்க இரும்பு (Fe) வினைவேக மாற்றியாகப் பயன்படுகிறது."
+  },
+  {
+    "id": 75,
+    "q": "வேதிவினைகளால் ஏற்படும் விளைவுகள் எவை?",
+    "o": [
+      "உணவு கெட்டுப்போதல்",
+      "சுற்றுச்சூழல் மாசடைதல்",
+      "நிறம், நிலை மாறுதல்",
+      "அனைத்தும்"
+    ],
+    "a": 3,
+    "exp": "உணவு கெட்டுப்போதல், மாசுபாடு, நிறம் மற்றும் நிலை மாற்றம் ஆகிய அனைத்தும் வேதிவினைகளின் விளைவுகளே."
+  },
+  {
+    "id": 76,
+    "q": "முட்டை அழுகும்பொழுது துர்நாற்றம் வீசக் காரணம் எது?",
+    "o": [
+      "ஹைட்ரஜன் சல்ஃபைடு வாயு உருவாதல் (H₂S)",
+      "கார்பன் டை ஆக்ஸைடு வாயு உருவாதல் (CO₂)",
+      "காற்றில் துர்நாற்றம் பரவுவதால்",
+      "அனைத்தும்"
+    ],
+    "a": 0,
+    "exp": "அழுகிய முட்டையில் ஹைட்ரஜன் சல்ஃபைடு (H₂S) வாயு உருவாவதால் துர்நாற்றம் வீசுகிறது."
+  },
+  {
+    "id": 77,
+    "q": "பழங்களிலுள்ள பழுப்பு நிறமாதலுக்குக் காரணமான என்சைம் எது?",
+    "o": [
+      "ஸ்டார்ச்",
+      "பாலி ஃபீனால் ஆக்சிடேஸ்",
+      "டைரோசினேஸ்",
+      "2 மற்றும் 3 இரண்டும்"
+    ],
+    "a": 3,
+    "exp": "பாலி ஃபீனால் ஆக்சிடேஸ் (Polyphenol oxidase) மற்றும் டைரோசினேஸ் ஆகிய நொதிகள் பழங்கள் பழுப்பு நிறமாக மாறக் காரணமாகின்றன."
+  },
+  {
+    "id": 78,
+    "q": "அடுமனைகளில் (Bakery) ஈஸ்ட்டைப் பயன்படுத்தி உடனடியாக ரொட்டி தயாரிக்கப்படுகிறது. இங்கு ஈஸ்ட் ________ ஆக செயல்படுகிறது.",
+    "o": [
+      "வெப்பநிலை உயர்த்தியாக",
+      "வெப்பத் தணிப்பி",
+      "உயிரி வினையூக்கி",
+      "அனைத்தும்"
+    ],
+    "a": 2,
+    "exp": "ஈஸ்ட் நொதித்தல் வினையை விரைவுபடுத்தும் உயிரி வினையூக்கியாக (Biocatalyst) செயல்படுகிறது."
+  },
+  {
+    "id": 79,
+    "q": "காற்றை மாசுபடுத்துவது எது?",
+    "o": [
+      "கார்பன் மோனாக்ஸைடு, மீத்தேன்",
+      "சல்ஃபர், நைட்ரஜன் ஆக்ஸைடுகள்",
+      "குளோரோ ஃபுளூரோ கார்பன் (CFC)",
+      "அனைத்தும்"
+    ],
+    "a": 3,
+    "exp": "கார்பன் மோனாக்சைடு, சல்பர்/நைட்ரஜன் ஆக்சைடுகள் மற்றும் CFC ஆகிய அனைத்தும் காற்று மாசுபடுத்திகள் ஆகும்."
+  },
+  {
+    "id": 80,
+    "q": "கூற்று: பட்டாசு வெடித்தல் ஒரு இயற்பியல் மாற்றம்.
+காரணம்: இம்மாற்றத்தின்போது வெப்பம், ஒளி, ஒலி வெளியேறுகின்றது.",
+    "o": [
+      "கூற்று சரி. காரணம் தவறு",
+      "கூற்று தவறு. காரணம் சரி",
+      "கூற்று மற்றும் காரணம் தவறு",
+      "கூற்று மற்றும் காரணம் சரி"
+    ],
+    "a": 1,
+    "exp": "பட்டாசு வெடித்தல் ஒரு வேதி மாற்றம் (கூற்று தவறு); வெப்பம், ஒளி, ஒலி வெளியேறுகிறது என்பது சரி."
+  },
+  {
+    "id": 81,
+    "q": "உலோக நாணயத்தை முதலில் அறிமுகப்படுத்தியவர் ________.",
+    "o": [
+      "இராபர்ட் புரூஸ்ட்",
+      "ஹெரோடோடஸ்",
+      "லிடியாவின் பேரரசர் மிடாஸ்",
+      "மாவீரர் நெப்போலியன்"
+    ],
+    "a": 2,
+    "exp": "கி.மு. 8-ஆம் நூற்றாண்டில் லிடியாவின் பேரரசர் மிடாஸ் உலோக நாணயங்களை அறிமுகப்படுத்தினார்."
+  },
+  {
+    "id": 82,
+    "q": "பொருத்துக:
+i. தங்க நாணயங்கள் - a) டின்னி
+ii. வெள்ளி நாணயங்கள் - b) கப்ரூன்
+iii. செம்பு நாணயங்கள் - c) ஏஞ்ஜேலினா
+iv. வெண்கல நாணயங்கள் - d) கரோலினா",
+    "o": [
+      "i-d, ii-c, iii-b, iv-a",
+      "i-d, ii-b, iii-c, iv-a",
+      "i-d, ii-c, iii-a, iv-b",
+      "i-b, ii-c, iii-a, iv-d"
+    ],
+    "a": 0,
+    "exp": "தங்கம் (கரோலினா - d), வெள்ளி (ஏஞ்ஜேலினா - c), செம்பு (கப்ரூன் - b), வெண்கலம் (டின்னி - a)."
+  },
+  {
+    "id": 83,
+    "q": "________ ஆனது நம் நாட்டின் காகிதப் பணத்தினை ஒழுங்குபடுத்துதல் மற்றும் கட்டுப்படுத்துதல் பணியை மேற்கொள்கின்றது.",
+    "o": [
+      "இந்திய ரிசர்வ் வங்கி",
+      "பாரத ஸ்டேட் வங்கி",
+      "இந்தியன் வங்கி",
+      "கூட்டுறவு வங்கி"
+    ],
+    "a": 0,
+    "exp": "இந்திய ரிசர்வ் வங்கி (RBI) இந்தியாவில் பணத்தை அச்சிட்டு ஒழுங்குபடுத்தும் மைய வங்கியாகும்."
+  },
+  {
+    "id": 84,
+    "q": "விலைகள் வீழ்ச்சி அடைந்து பணத்தின் மதிப்பு உயர்வது ________ ஆகும்.",
+    "o": [
+      "பணவீக்கம்",
+      "பணவாட்டம் (Deflation)",
+      "தேவை",
+      "எதுவுமில்லை"
+    ],
+    "a": 1,
+    "exp": "பொருட்களின் விலை குறைந்து பணத்தின் வாங்கும் மதிப்பு உயர்வது 'பணவாட்டம்' (Deflation) எனப்படும்."
+  },
+  {
+    "id": 85,
+    "q": "மின்னணு வங்கியை ________ என்று அழைக்கலாம்.",
+    "o": [
+      "தேசிய மின்னணு நிதி பரிமாற்றம்",
+      "நிகழ்நிலை வங்கி (Online Banking)",
+      "RTGS",
+      "IMPS"
+    ],
+    "a": 1,
+    "exp": "மின்னணு வங்கி (E-Banking) 'நிகழ்நிலை வங்கி' அல்லது இணைய வங்கி என அழைக்கப்படுகிறது."
+  },
+  {
+    "id": 86,
+    "q": "இந்திய ரிசர்வ் வங்கி தோற்றுவிக்கப்பட்ட ஆண்டு ________.",
+    "o": [
+      "கி.பி. 1717",
+      "கி.பி. 1600",
+      "கி.பி. 1935",
+      "கி.பி. 2016"
+    ],
+    "a": 2,
+    "exp": "இந்திய ரிசர்வ் வங்கி 1935 ஏப்ரல் 1 அன்று தோற்றுவிக்கப்பட்டது."
+  },
+  {
+    "id": 87,
+    "q": "NEFT என்பதன் விரிவாக்கம் ________.",
+    "o": [
+      "National Education Fundamental Training",
+      "National Eco Forest Type",
+      "National Empowerment of Foreign Treaty",
+      "National Electronic Fund Transfer"
+    ],
+    "a": 3,
+    "exp": "NEFT = National Electronic Funds Transfer (தேசிய மின்னணு நிதிப் பரிமாற்றம்)."
+  },
+  {
+    "id": 88,
+    "q": "'எதையெல்லாம் செய்யவல்லதோ அதுவே பணம்' எனக் கூறியவர் யார்?",
+    "o": [
+      "பேராசிரியர் வாக்கர்",
+      "ஸ்டோவ்ஸ்கி",
+      "சர் ஜான் ஹிக்ஸ்",
+      "ராபர்ட்சன்"
+    ],
+    "a": 0,
+    "exp": "பேராசிரியர் வாக்கர் (Prof. Walker) 'பணம் எதையெல்லாம் செய்யவல்லதோ அதுவே பணம்' என வரையறுத்தார்."
+  },
+  {
+    "id": 89,
+    "q": "மாணவர்கள் சேமிப்பு பழக்கத்தை ஊக்குவிக்க கீழ்க்கண்ட எந்த திட்டம் பயன்படுகிறது?",
+    "o": [
+      "சஞ்சாயிகா",
+      "கிஸான் விகாஸ் பத்திரம்",
+      "சஞ்சீவினி",
+      "செல்வமகள் / செல்வமகன்"
+    ],
+    "a": 0,
+    "exp": "பள்ளி மாணவர்களிடையே சேமிப்புப் பழக்கத்தை ஊக்குவிக்க 'சஞ்சாயிகா' திட்டம் செயல்படுத்தப்படுகிறது."
+  },
+  {
+    "id": 90,
+    "q": "பொருத்துக:
+அ) ரியல் எஸ்டேட் சட்டம் - i) 1988
+ஆ) ஊழல் தடுப்புச் சட்டம் - ii) 2016
+இ) இந்திய ரூபாய் குறியீடு அங்கீகரிப்பு - iii) 2002
+ஈ) பண மோசடி தடுப்புச் சட்டம் - iv) 2010",
+    "o": [
+      "அ-i, ஆ-ii, இ-iii, ஈ-iv",
+      "அ-ii, ஆ-iv, இ-iii, ஈ-i",
+      "அ-ii, ஆ-i, இ-iv, ஈ-iii",
+      "அ-iv, ஆ-iii, இ-i, ஈ-ii"
+    ],
+    "a": 2,
+    "exp": "ரியல் எஸ்டேட் சட்டம் (2016), ஊழல் தடுப்புச் சட்டம் (1988), ரூபாய் குறியீடு ₹ அங்கீகாரம் (2010), பண மோசடி தடுப்புச் சட்டம் (2002)."
+  },
+  {
+    "id": 91,
+    "q": "இந்தியா எந்த ஆண்டில் மக்களாட்சி நாடாக அறிவிக்கப்பட்டது?",
+    "o": [
+      "1951",
+      "1950",
+      "1952",
+      "1953"
+    ],
+    "a": 1,
+    "exp": "1950 ஜனவரி 26 அன்று இந்திய அரசியலமைப்பு நடைமுறைக்கு வந்து இந்தியா குடியரசு மக்களாட்சி நாடாக அறிவிக்கப்பட்டது."
+  },
+  {
+    "id": 92,
+    "q": "கீழ்க்கண்டவற்றுள் 'மக்களாட்சியின் முதுகெலும்பு' என்று அழைக்கப்படுவது ________.",
+    "o": [
+      "அமைச்சரவை",
+      "எதிர்க்கட்சிகள்",
+      "ஆளும் கட்சிகள்",
+      "அரசியல் கட்சிகள்"
+    ],
+    "a": 3,
+    "exp": "அரசியல் கட்சிகள் மக்களாட்சியின் முதுகெலும்பாகச் செயல்படுகின்றன."
+  },
+  {
+    "id": 93,
+    "q": "தேர்தல் சின்னங்கள் தொடர்பான ஆணை வெளியிடப்பட்ட ஆண்டு ________.",
+    "o": [
+      "1967",
+      "1968",
+      "1969",
+      "1989"
+    ],
+    "a": 1,
+    "exp": "1968-ஆம் ஆண்டு தேர்தல் சின்னங்கள் (ஒதுக்கீடு மற்றும் ஒதுக்கீடு செய்தல்) ஆணை வெளியிடப்பட்டது."
+  },
+  {
+    "id": 94,
+    "q": "ஒரு கட்சி மாநிலக் கட்சியாக அங்கீகரிக்கப்பட, மாநிலச் சட்டப்பேரவைத் தேர்தலில் குறைந்தபட்சம் எத்தனை சதவீத வாக்குகளைப் பெற்றிருக்க வேண்டும்?",
+    "o": [
+      "3%",
+      "4%",
+      "5%",
+      "6%"
+    ],
+    "a": 3,
+    "exp": "சட்டப்பேரவைத் தேர்தலில் குறைந்தபட்சம் 6% செல்லுபடியாகும் வாக்குகளையும் 2 தொகுதிகளையும் பெற்றிருக்க வேண்டும்."
+  },
+  {
+    "id": 95,
+    "q": "இந்தியாவில் தேர்தலை நடத்தும் தன்னாட்சி அமைப்பு எது?",
+    "o": [
+      "பாராளுமன்றம்",
+      "தேர்தல் ஆணையம்",
+      "நிதி ஆணையம்",
+      "உச்சநீதிமன்றம்"
+    ],
+    "a": 1,
+    "exp": "இந்தியத் தேர்தல் ஆணையம் (Election Commission of India) சுதந்திரமான தன்னாட்சி அமைப்பாகும்."
+  },
+  {
+    "id": 96,
+    "q": "அரசியல் கட்சிகள் எவற்றிற்கிடையே பாலமாகச் செயல்படுகின்றன?",
+    "o": [
+      "குடிமக்கள் மற்றும் பிரதமர்",
+      "தொண்டர்கள் மற்றும் கட்சித் தலைவர்",
+      "கொள்கை வகுப்பாளர்கள் மற்றும் குடிமக்கள்",
+      "குடிமக்கள் மற்றும் கட்சித் தலைவர்"
+    ],
+    "a": 2,
+    "exp": "அரசியல் கட்சிகள் கொள்கை வகுப்பாளர்களுக்கும் (அரசு) குடிமக்களுக்கும் இடையே பாலமாகச் செயல்படுகின்றன."
+  },
+  {
+    "id": 97,
+    "q": "இந்தியாவில் பொதுத் தேர்தல் எத்தனை ஆண்டுகளுக்கு ஒருமுறை நடத்தப்படுகிறது?",
+    "o": [
+      "4 ஆண்டுகள்",
+      "5 ஆண்டுகள்",
+      "6 ஆண்டுகள்",
+      "7 ஆண்டுகள்"
+    ],
+    "a": 1,
+    "exp": "இந்தியாவில் மக்களவை மற்றும் சட்டமன்றப் பொதுத் தேர்தல்கள் 5 ஆண்டுகளுக்கு ஒருமுறை நடத்தப்படுகின்றன."
+  },
+  {
+    "id": 98,
+    "q": "உள்ளாட்சித் தேர்தலை நடத்துவது ________.",
+    "o": [
+      "மாநிலத் தேர்தல் ஆணையம்",
+      "தலைமைத் தேர்தல் ஆணையம்",
+      "மாவட்டத் தேர்தல் ஆணையம்",
+      "மாநில அரசு"
+    ],
+    "a": 0,
+    "exp": "ஊராட்சி மற்றும் நகராட்சி உள்ளாட்சித் தேர்தல்களை மாநிலத் தேர்தல் ஆணையம் நடத்துகிறது."
+  },
+  {
+    "id": 99,
+    "q": "ஓர் அரசியல் கட்சியைத் தோற்றுவிக்கத் தேவைப்படும், வாக்காளர் அட்டை கொண்ட குறைந்தபட்ச உறுப்பினர்களின் எண்ணிக்கை ________.",
+    "o": [
+      "50",
+      "75",
+      "90",
+      "100"
+    ],
+    "a": 3,
+    "exp": "புதிய அரசியல் கட்சியைப் பதிவு செய்ய குறைந்தபட்சம் 100 வாக்காளர்கள் உறுப்பினர்களாக இருக்க வேண்டும்."
+  },
+  {
+    "id": 100,
+    "q": "2018 ஆம் ஆண்டு கணக்கெடுப்பின்படி, இந்தியாவில் உள்ள தேசிய கட்சிகளின் எண்ணிக்கை ________.",
+    "o": [
+      "7",
+      "5",
+      "4",
+      "8"
+    ],
+    "a": 0,
+    "exp": "2018-ஆம் ஆண்டு நிலவரப்படி இந்தியாவில் 7 தேசிய கட்சிகள் அங்கீகரிக்கப்பட்டிருந்தன."
+  }
+];
+
+let state = {
+  mode: 'practice',
+  sound: true,
+  questions: [],
+  idx: 0,
+  answers: {},
+  bookmarks: new Set(),
+  eliminated: {},
+  left5050: 3,
+  streak: 0,
+  maxStreak: 0,
+  xp: 0,
+  timerSec: 0,
+  elapsedSec: 0,
+  timerId: null,
+  student: '',
+  school: '',
+  lastResult: null
+};
+
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let audioCtx = null;
+function playTone(type) {
+  if (!state.sound) return;
+  try {
+    if (!audioCtx) audioCtx = new AudioCtx();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    const now = audioCtx.currentTime;
+    if (type === 'ok') {
+      osc.type = 'sine'; osc.frequency.setValueAtTime(523, now);
+      osc.frequency.exponentialRampToValueAtTime(880, now + 0.14);
+      gain.gain.setValueAtTime(0.18, now); gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
+      osc.start(now); osc.stop(now + 0.25);
+    } else if (type === 'bad') {
+      osc.type = 'sawtooth'; osc.frequency.setValueAtTime(220, now);
+      osc.frequency.exponentialRampToValueAtTime(130, now + 0.2);
+      gain.gain.setValueAtTime(0.12, now); gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
+      osc.start(now); osc.stop(now + 0.25);
+    } else if (type === 'win') {
+      [523, 659, 784, 1046].forEach((f, i) => {
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.connect(g); g.connect(audioCtx.destination);
+        o.frequency.value = f;
+        g.gain.setValueAtTime(0.14, now + i*0.1);
+        g.gain.exponentialRampToValueAtTime(0.01, now + i*0.1 + 0.3);
+        o.start(now + i*0.1); o.stop(now + i*0.1 + 0.3);
+      });
+    }
+  } catch(e) {}
+}
+
+function toggleSound() {
+  state.sound = !state.sound;
+  document.getElementById('soundBtn').textContent = state.sound ? '🔊' : '🔇';
+}
+function toggleTheme() {
+  const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+  document.documentElement.setAttribute('data-theme', dark ? 'light' : 'dark');
+  document.getElementById('themeBtn').textContent = dark ? '🌙' : '☀️';
+}
+function selectMode(m) {
+  state.mode = m;
+  document.getElementById('modePractice').classList.toggle('active', m === 'practice');
+  document.getElementById('modeExam').classList.toggle('active', m === 'exam');
+}
+
+function shuffleArr(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function startQuiz(customList = null) {
+  state.student = document.getElementById('studentName').value.trim() || 'மாணவர்';
+  state.school = document.getElementById('schoolName').value.trim() || 'GHSS ERASAKKANAYAKANUR';
+
+  if (customList) {
+    state.questions = customList;
+  } else {
+    const count = parseInt(document.getElementById('qCount').value, 10);
+    const order = document.getElementById('qOrder').value;
+    let pool = order === 'shuffle' ? shuffleArr(QUESTION_BANK) : [...QUESTION_BANK];
+    state.questions = pool.slice(0, count);
+  }
+
+  state.idx = 0; state.answers = {}; state.bookmarks = new Set();
+  state.eliminated = {}; state.left5050 = 3;
+  state.streak = 0; state.maxStreak = 0; state.xp = 0;
+  state.elapsedSec = 0;
+  state.timerSec = state.mode === 'exam' ? state.questions.length * 60 : 0;
+
+  document.getElementById('startScreen').classList.add('hidden');
+  document.getElementById('resultScreen').classList.add('hidden');
+  document.getElementById('quizScreen').classList.remove('hidden');
+  document.getElementById('btn5050').classList.toggle('hidden', state.mode === 'exam');
+  document.getElementById('hudStreak').classList.toggle('hidden', state.mode === 'exam');
+  document.getElementById('hudXP').classList.toggle('hidden', state.mode === 'exam');
+
+  clearInterval(state.timerId);
+  state.timerId = setInterval(tickTimer, 1000);
+  renderQuestion();
+}
+
+function tickTimer() {
+  state.elapsedSec++;
+  const el = document.getElementById('hudTimer');
+  if (state.mode === 'exam') {
+    state.timerSec--;
+    el.textContent = '⏱️ ' + formatTime(Math.max(0, state.timerSec));
+    el.classList.toggle('low', state.timerSec <= 30);
+    if (state.timerSec <= 0) finishQuiz();
+  } else {
+    el.classList.remove('low');
+    el.textContent = '⏱️ ' + formatTime(state.elapsedSec);
+  }
+}
+
+function formatTime(s) {
+  const m = String(Math.floor(s / 60)).padStart(2, '0');
+  const sec = String(s % 60).padStart(2, '0');
+  return `${m}:${sec}`;
+}
+
+
+function getExplanation(q) {
+  if (q.exp && String(q.exp).trim()) return String(q.exp).trim();
+  if (q.e && String(q.e).trim()) return String(q.e).trim();
+  const ans = String(q.o[q.a] || '').trim();
+  const qStr = String(q.q || '').trim();
+  if (qStr.includes('பொருத்துக')) {
+    return 'சரியான பொருத்தம்: (' + (q.a + 1) + ') ' + ans;
+  }
+  if (/_{2,}/.test(qStr)) {
+    const filled = qStr.replace(/_{2,}/g, '【' + ans + '】');
+    return 'முழுமையான சரியான கூற்று: ' + filled;
+  }
+  if (qStr.includes('கூற்று') && qStr.includes('காரணம்')) {
+    return 'சரியான முடிவு: ' + ans;
+  }
+  return 'சரியான விடை: (' + (q.a + 1) + ') ' + ans + ' என்பதே இவ்வினாவிற்கான சரியான கருத்தாகும்.';
+}
+let showExplanations = true;
+function toggleAllExplanations(btn) {
+  showExplanations = !showExplanations;
+  if (btn) btn.textContent = showExplanations ? '💡 விளக்கம்: ON' : '💡 விளக்கம்: OFF';
+  document.querySelectorAll('.rev-exp').forEach(el => el.classList.toggle('hide-exp', !showExplanations));
+}
+
+
+// --- ENGLISH MEDIUM TRANSLATION HELPERS ---
+function isEnMode() {
+  return window.nmmsGetLang && window.nmmsGetLang() === 'en';
+}
+function trStr(s) {
+  if (!s || !isEnMode()) return String(s || '');
+  const raw = String(s);
+  if (raw.trim().startsWith('<svg')) return raw;
+  const c = window.nmmsGetCachedTranslation ? window.nmmsGetCachedTranslation(raw) : null;
+  return c || raw;
+}
+function ensureQuestionTranslated(idx) {
+  if (!isEnMode() || !state.questions || !state.questions[idx]) return;
+  const q = state.questions[idx];
+  const batch = [q.q, ...(q.o || []), getExplanation(q)];
+  for (let k = 1; k <= 3; k++) {
+    const nq = state.questions[idx + k];
+    if (nq) batch.push(nq.q, ...(nq.o || []), getExplanation(nq));
+  }
+  const badge = document.getElementById('trStatusPill');
+  const needsNet = [q.q, ...(q.o || []), getExplanation(q)].some(function(t) {
+    return t && !String(t).trim().startsWith('<svg') && /[\u0B80-\u0BFF]/.test(t) && !window.nmmsGetCachedTranslation(t);
+  });
+  if (badge) {
+    badge.classList.remove('hidden');
+    badge.style.display = 'inline-block';
+    badge.textContent = needsNet ? '🌐 Translating to English...' : '🌐 English Mode';
+  }
+  if (window.nmmsTranslateBatch) {
+    window.nmmsTranslateBatch(batch, function() {
+      if (isEnMode() && state.idx === idx && !document.getElementById('quizScreen').classList.contains('hidden')) {
+        renderQuestion(true);
+      }
+      if (badge && isEnMode()) badge.textContent = '🌐 English Mode';
+    });
+  }
+}
+function translateAllSessionQuestions(cb) {
+  if (!isEnMode() || !state.questions) { if (cb) cb(); return; }
+  const allTexts = [];
+  state.questions.forEach(function(q) {
+    allTexts.push(q.q, ...(q.o || []), getExplanation(q));
+  });
+  if (window.nmmsTranslateBatch) {
+    window.nmmsTranslateBatch(allTexts, function() { if (cb) cb(); });
+  } else if (cb) cb();
+}
+window.onNmmsLangChange = function(lang) {
+  if (!document.getElementById('quizScreen').classList.contains('hidden')) {
+    renderQuestion();
+  }
+  if (!document.getElementById('resultScreen').classList.contains('hidden')) {
+    translateAllSessionQuestions(function() {
+      const activeTab = document.querySelector('.review-tabs .tab-btn.active');
+      const fMap = ['all', 'wrong', 'correct', 'bookmarked'];
+      const idx = Array.from(document.querySelectorAll('.review-tabs .tab-btn')).indexOf(activeTab);
+      renderReview(fMap[idx >= 0 && idx < 4 ? idx : 0], activeTab);
+      if (window.nmmsApplyDomTranslations) nmmsApplyDomTranslations(document.body);
+    });
+  }
+  if (window.nmmsApplyDomTranslations) nmmsApplyDomTranslations(document.body);
+};
+
+function renderQuestion(skipFetch) {
+  const q = state.questions[state.idx];
+  const total = state.questions.length;
+  document.getElementById('hudProgress').textContent = isEnMode() ? `Question ${state.idx + 1} / ${total}` : `வினா ${state.idx + 1} / ${total}`;
+  document.getElementById('hudStreak').textContent = `🔥 ${state.streak}`;
+  document.getElementById('hudXP').textContent = `⭐ ${state.xp} XP`;
+  document.getElementById('left5050').textContent = state.left5050;
+  document.getElementById('progressBar').style.width = `${((state.idx + 1) / total) * 100}%`;
+
+  const trPill = document.getElementById('trStatusPill');
+  if (trPill) {
+    if (isEnMode()) { trPill.classList.remove('hidden'); trPill.style.display = 'inline-block'; }
+    else { trPill.classList.add('hidden'); trPill.style.display = 'none'; }
+  }
+  document.getElementById('qNumberLabel').textContent = isEnMode()
+    ? `Question ${state.idx + 1} (Book Q.No: ${q.id})`
+    : `வினா எண் ${state.idx + 1} (நூல் எண்: ${q.id})`;
+  document.getElementById('qText').textContent = trStr(q.q);
+  const imgEl = document.getElementById('qImg');
+  if (q.img) { imgEl.src = q.img; imgEl.classList.remove('hidden'); } else { imgEl.src = ''; imgEl.classList.add('hidden'); }
+
+  const bmk = document.getElementById('bookmarkBtn');
+  const isSaved = state.bookmarks.has(state.idx);
+  bmk.textContent = isSaved ? '★' : '☆';
+  bmk.classList.toggle('saved', isSaved);
+
+  const chosen = state.answers[state.idx];
+  const elim = state.eliminated[state.idx] || [];
+  const box = document.getElementById('optionsBox');
+  box.innerHTML = '';
+
+  const letters = ['1', '2', '3', '4'];
+  q.o.forEach((rawOptText, i) => {
+    const optText = trStr(rawOptText);
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn';
+    if (elim.includes(i)) btn.classList.add('eliminated');
+    if (state.mode === 'practice' && chosen !== undefined) {
+      btn.disabled = true;
+      if (i === q.a) btn.classList.add('correct');
+      else if (i === chosen) btn.classList.add('wrong');
+    } else if (state.mode === 'exam' && chosen === i) {
+      btn.classList.add('selected');
+    }
+    btn.innerHTML = `<span class="opt-letter">${letters[i]}</span><span>${escHtml(optText)}</span>`;
+    btn.onclick = () => pickOption(i);
+    box.appendChild(btn);
+  });
+
+  const fb = document.getElementById('feedbackBox');
+  if (state.mode === 'practice' && chosen !== undefined) {
+    fb.className = 'feedback-box show ' + (chosen === q.a ? 'ok' : 'bad');
+    const ansDisp = escHtml(trStr(q.o[q.a]));
+    const headMsg = isEnMode()
+      ? (chosen === q.a ? '✅ Great! Correct Answer!' : `❌ Wrong Answer! Correct Answer: (${q.a + 1}) ${ansDisp}`)
+      : (chosen === q.a ? '✅ அருமை! சரியான விடை!' : `❌ தவறான விடை! சரியான விடை: (${q.a + 1}) ${ansDisp}`);
+    const expLabel = isEnMode() ? 'Explanation / Solution:' : 'விளக்கம் / தீர்வு:';
+    const expText = trStr(getExplanation(q));
+    fb.innerHTML = `<div>${headMsg}</div><div class="exp-callout">💡 <b>${expLabel}</b> ${escHtml(expText)}</div>`;
+  } else {
+    fb.className = 'feedback-box';
+  }
+
+  document.getElementById('btn5050').disabled = (state.left5050 <= 0 || chosen !== undefined || elim.length > 0);
+  document.getElementById('prevBtn').disabled = state.idx === 0;
+  const isLast = state.idx === total - 1;
+  document.getElementById('nextBtn').classList.toggle('hidden', isLast);
+  document.getElementById('submitBtn').classList.toggle('hidden', !isLast);
+  renderPalette();
+  if (isEnMode() && !skipFetch) ensureQuestionTranslated(state.idx);
+}
+
+function pickOption(i) {
+  const q = state.questions[state.idx];
+  if (state.mode === 'practice' && state.answers[state.idx] !== undefined) return;
+  state.answers[state.idx] = i;
+
+  if (state.mode === 'practice') {
+    if (i === q.a) {
+      state.streak++;
+      if (state.streak > state.maxStreak) state.maxStreak = state.streak;
+      state.xp += 10 + (state.streak >= 3 ? 5 : 0);
+      playTone('ok');
+    } else {
+      state.streak = 0;
+      playTone('bad');
+    }
+  }
+  renderQuestion();
+}
+
+function use5050() {
+  if (state.left5050 <= 0 || state.answers[state.idx] !== undefined) return;
+  const q = state.questions[state.idx];
+  const wrongs = [0,1,2,3].filter(x => x !== q.a);
+  const toHide = shuffleArr(wrongs).slice(0, 2);
+  state.eliminated[state.idx] = toHide;
+  state.left5050--;
+  renderQuestion();
+}
+
+function toggleBookmark() {
+  if (state.bookmarks.has(state.idx)) state.bookmarks.delete(state.idx);
+  else state.bookmarks.add(state.idx);
+  renderQuestion();
+}
+function togglePalette() {
+  document.getElementById('paletteBox').classList.toggle('hidden');
+}
+function renderPalette() {
+  const grid = document.getElementById('paletteGrid');
+  grid.innerHTML = '';
+  state.questions.forEach((q, idx) => {
+    const b = document.createElement('button');
+    b.className = 'pal-item';
+    b.textContent = idx + 1;
+    if (idx === state.idx) b.classList.add('current');
+    if (state.bookmarks.has(idx)) b.classList.add('bmk');
+    const ans = state.answers[idx];
+    if (ans !== undefined) {
+      if (state.mode === 'practice') b.classList.add(ans === q.a ? 'ans-ok' : 'ans-bad');
+      else b.classList.add('ans-done');
+    }
+    b.onclick = () => { state.idx = idx; renderQuestion(); };
+    grid.appendChild(b);
+  });
+}
+
+function prevQuestion() { if (state.idx > 0) { state.idx--; renderQuestion(); } }
+function nextQuestion() { if (state.idx < state.questions.length - 1) { state.idx++; renderQuestion(); } }
+function confirmQuit() { if (confirm('தேர்விலிருந்து வெளியேற விரும்புகிறீர்களா?')) goHome(); }
+
+function finishQuiz() {
+  clearInterval(state.timerId);
+  let correct = 0, wrong = 0, curStreak = 0, bestStreak = state.maxStreak;
+  state.questions.forEach((q, i) => {
+    const a = state.answers[i];
+    if (a === q.a) { correct++; curStreak++; if (curStreak > bestStreak) bestStreak = curStreak; }
+    else { wrong++; curStreak = 0; }
+  });
+
+  const total = state.questions.length;
+  const pct = Math.round((correct / total) * 100);
+  let rank = 'தொடர்ந்து பயிற்சி செய்!';
+  let rankEmoji = '💪';
+  if (pct >= 90) { rank = 'அபார வெற்றி! (முதல் தரம்)'; rankEmoji = '👑'; }
+  else if (pct >= 75) { rank = 'சிறந்த சாதனை!'; rankEmoji = '🌟'; }
+  else if (pct >= 50) { rank = 'நல்ல முயற்சி! இன்னும் சிறக்கலாம்'; rankEmoji = '👍'; }
+
+  state.lastResult = { correct, wrong, total, pct, bestStreak, rank, time: formatTime(state.elapsedSec) };
+
+  document.getElementById('quizScreen').classList.add('hidden');
+  document.getElementById('resultScreen').classList.remove('hidden');
+
+  document.getElementById('scoreRing').style.setProperty('--deg', `${(pct / 100) * 360}deg`);
+  document.getElementById('resPct').textContent = `${pct}%`;
+  document.getElementById('resFrac').textContent = `${correct} / ${total}`;
+  document.getElementById('statCorrect').textContent = correct;
+  document.getElementById('statWrong').textContent = wrong;
+  document.getElementById('statStreak').textContent = bestStreak;
+  document.getElementById('statTime').textContent = formatTime(state.elapsedSec);
+  document.getElementById('resRank').textContent = `${rankEmoji} ${rank}`;
+
+  document.getElementById('retryWrongBtn').classList.toggle('hidden', wrong === 0);
+  saveLeaderboard(state.student, pct, `${correct}/${total}`);
+  if (window.nmmsSyncScore) {
+    window.nmmsSyncScore({
+      student: state.student,
+      school: state.school,
+      subject: "Unit Test",
+      lesson: typeof LESSON_SHORT !== 'undefined' ? LESSON_SHORT : document.title,
+      correct: correct,
+      total: total,
+      pct: pct,
+      streak: bestStreak,
+      time: formatTime(state.elapsedSec),
+      mode: state.mode,
+      lessonCompleted: true,
+      bankTotal: typeof QUESTION_BANK !== 'undefined' ? QUESTION_BANK.length : total
+    });
+  }
+  renderReview('all', document.querySelector('.review-tabs .tab-btn'));
+  if (isEnMode()) { nmmsApplyDomTranslations(document.body); translateAllSessionQuestions(function() { renderReview('all', document.querySelector('.review-tabs .tab-btn')); }); }
+
+  if (pct >= 60) { playTone('win'); launchConfetti(); }
+}
+
+function retryWrongOnly() {
+  const wrongList = state.questions.filter((q, i) => state.answers[i] !== q.a);
+  if (wrongList.length > 0) startQuiz(wrongList);
+}
+
+function shareWhatsApp() {
+  const r = state.lastResult;
+  const msg = `🏆 *NMMS அலகுத் தேர்வு Quiz முடிவு*\n📘 ${LESSON_SHORT}\n👤 பெயர்: ${state.student}\n🏫 பள்ளி: ${state.school}\n✅ மதிப்பெண்: ${r.correct}/${r.total} (${r.pct}%)\n🔥 அதிகபட்ச Streak: ${r.bestStreak}\n⏱️ நேரம்: ${r.time}\n👨‍🏫 By: ${CREATOR_NAME}`;
+  window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
+}
+
+function escHtml(str) {
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function downloadDetailedPDF() {
+  const r = state.lastResult;
+  const today = new Date().toLocaleDateString('ta-IN');
+  const modeLabel = state.mode === 'practice' ? 'பயிற்சி முறை (Practice)' : 'தேர்வு முறை (Exam)';
+
+  let rowsHtml = '';
+  state.questions.forEach((q, i) => {
+    const u = state.answers[i];
+    const isOk = u === q.a;
+    const uText = u !== undefined ? `(${u + 1}) ${escHtml(trStr(typeof formatOptText === 'function' ? formatOptText(q.o[u]) : q.o[u]))}` : (isEnMode() ? 'Not Answered' : 'விடையளிக்கவில்லை');
+    const cText = `(${q.a + 1}) ${escHtml(trStr(typeof formatOptText === 'function' ? formatOptText(q.o[q.a]) : q.o[q.a]))}`;
+    const status = isOk
+      ? (isEnMode() ? '<span class="pr-ok">✔ Correct</span>' : '<span class="pr-ok">✔ சரி</span>')
+      : (isEnMode() ? '<span class="pr-bad">✘ Wrong</span>' : '<span class="pr-bad">✘ தவறு</span>');
+    const expPrefix = isEnMode() ? '💡 Explanation: ' : '💡 விளக்கம்: ';
+    rowsHtml += `
+      <tr>
+        <td style="text-align:center; width:36px;">${i + 1}</td>
+        <td class="pr-qtext">${escHtml(trStr(q.q))}<span class="pr-exp">${expPrefix}${escHtml(trStr(getExplanation(q)))}</span></td>
+        <td>${uText}</td>
+        <td>${cText}</td>
+        <td style="text-align:center; width:64px;">${status}</td>
+      </tr>`;
+  });
+
+  document.getElementById('printReport').innerHTML = `
+    <div class="pr-header">
+      <h2>NMMS அலகுத் தேர்வு - விரிவான தேர்வு அறிக்கை (Detailed Report)</h2>
+      <p><strong>${LESSON_TITLE}</strong></p>
+      <p>Prepared by: ${CREATOR_NAME}</p>
+    </div>
+    <table class="pr-meta">
+      <tr>
+        <td><strong>மாணவர் பெயர்:</strong> ${escHtml(state.student)}</td>
+        <td><strong>பள்ளி:</strong> ${escHtml(state.school)}</td>
+      </tr>
+      <tr>
+        <td><strong>மதிப்பெண்:</strong> ${r.correct} / ${r.total} (${r.pct}%)</td>
+        <td><strong>தரநிலை:</strong> ${escHtml(r.rank)}</td>
+      </tr>
+      <tr>
+        <td><strong>சரியானவை:</strong> ${r.correct} &nbsp;|&nbsp; <strong>தவறானவை:</strong> ${r.wrong} &nbsp;|&nbsp; <strong>அதிகபட்ச Streak:</strong> ${r.bestStreak}</td>
+        <td><strong>தேர்வு முறை:</strong> ${modeLabel} &nbsp;|&nbsp; <strong>நேரம்:</strong> ${r.time} &nbsp;|&nbsp; <strong>தேதி:</strong> ${today}</td>
+      </tr>
+    </table>
+    <table class="pr-table">
+      <thead>
+        <tr>
+          <th>எண்</th>
+          <th>வினா</th>
+          <th>மாணவர் விடை</th>
+          <th>சரியான விடை</th>
+          <th>நிலை</th>
+        </tr>
+      </thead>
+      <tbody>${rowsHtml}</tbody>
+    </table>
+    <div class="pr-footer">
+      <span>Prepared by: ${CREATOR_NAME}</span>
+      <span>தேதி: ${today}</span>
+    </div>
+  `;
+
+  window.print();
+}
+
+function renderReview(filter, btnEl) {
+  document.querySelectorAll('.review-tabs .tab-btn').forEach(b => b.classList.remove('active'));
+  if (btnEl) btnEl.classList.add('active');
+  const list = document.getElementById('reviewList');
+  list.innerHTML = '';
+  let count = 0;
+
+  state.questions.forEach((q, i) => {
+    const u = state.answers[i];
+    const isOk = u === q.a;
+    if (filter === 'wrong' && isOk) return;
+    if (filter === 'correct' && !isOk) return;
+    if (filter === 'bookmarked' && !state.bookmarks.has(i)) return;
+    count++;
+    const qDisp = trStr(q.q);
+    const uDisp = u !== undefined ? `(${u+1}) ${escHtml(trStr(q.o[u]))}` : (isEnMode() ? 'Not Answered' : 'விடையளிக்கவில்லை');
+    const cDisp = `(${q.a+1}) ${escHtml(trStr(q.o[q.a]))}`;
+    const expText = trStr(getExplanation(q));
+    const yourLbl = isEnMode() ? 'Your Answer:' : 'உங்கள் விடை:';
+    const corrLbl = isEnMode() ? 'Correct Answer:' : 'சரியான விடை:';
+    const expLbl = isEnMode() ? 'Explanation / Solution:' : 'விளக்கம் / தீர்வு:';
+    const div = document.createElement('div');
+    div.className = 'rev-item';
+    div.innerHTML = `
+      <div class="rev-q">${i + 1}. ${escHtml(qDisp)}</div>
+      <div class="rev-ans">
+        ${yourLbl} <b style="color:${isOk ? 'var(--success)' : 'var(--danger)'}">${uDisp}</b><br>
+        ${corrLbl} <b style="color:var(--success)">${cDisp}</b>
+      </div>
+      <div class="rev-exp ${showExplanations ? '' : 'hide-exp'}">💡 <b>${expLbl}</b> ${escHtml(expText)}</div>`;
+    list.appendChild(div);
+  });
+  if (count === 0) list.innerHTML = '<p style="text-align:center; color:var(--muted); padding:14px;">இந்தப் பிரிவில் வினாக்கள் ஏதுமில்லை.</p>';
+}
+
+function saveLeaderboard(name, pct, frac) {
+  try {
+    const arr = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    arr.push({ name, pct, frac, date: new Date().toLocaleDateString('ta-IN') });
+    arr.sort((a, b) => b.pct - a.pct);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(arr.slice(0, 5)));
+    loadLeaderboard();
+  } catch(e) {}
+}
+
+function loadLeaderboard() {
+  try {
+    const arr = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    const card = document.getElementById('leaderboardCard');
+    const ul = document.getElementById('leaderboardList');
+    if (!arr.length) { card.style.display = 'none'; return; }
+    card.style.display = 'block';
+    ul.innerHTML = arr.map((r, i) => `<li><span>${i+1}. <b>${escHtml(r.name)}</b> (${r.date})</span><span><b>${r.pct}%</b> (${r.frac})</span></li>`).join('');
+  } catch(e) {}
+}
+
+function goHome() {
+  clearInterval(state.timerId);
+  document.getElementById('quizScreen').classList.add('hidden');
+  document.getElementById('resultScreen').classList.add('hidden');
+  document.getElementById('startScreen').classList.remove('hidden');
+  loadLeaderboard();
+}
+
+function downloadCertificate() {
+  const c = document.getElementById('certCanvas');
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, 1200, 800);
+  ctx.strokeStyle = '#4f46e5'; ctx.lineWidth = 18; ctx.strokeRect(25, 25, 1150, 750);
+  ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 5; ctx.strokeRect(48, 48, 1104, 704);
+
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#4f46e5'; ctx.font = 'bold 42px sans-serif';
+  ctx.fillText('NMMS பாராட்டுச் சான்றிதழ்', 600, 130);
+  ctx.fillStyle = '#64748b'; ctx.font = 'bold 25px sans-serif';
+  ctx.fillText('CERTIFICATE OF ACHIEVEMENT', 600, 175);
+
+  ctx.fillStyle = '#1e293b'; ctx.font = '26px sans-serif';
+  ctx.fillText('இச்சான்றிதழ் வழங்கப்படுபவர்', 600, 245);
+
+  ctx.fillStyle = '#0ea5e9'; ctx.font = 'bold 48px sans-serif';
+  ctx.fillText(state.student, 600, 315);
+
+  ctx.fillStyle = '#334155'; ctx.font = 'bold 26px sans-serif';
+  ctx.fillText(state.school, 600, 368);
+
+  ctx.fillStyle = '#1e293b'; ctx.font = '25px sans-serif';
+  ctx.fillText(LESSON_TITLE, 600, 440);
+  ctx.fillText('NMMS இணையவழிப் பயிற்சித் தேர்வில் சிறப்பாகப் பங்கேற்று பெற்ற மதிப்பெண்:', 600, 485);
+
+  const r = state.lastResult;
+  ctx.fillStyle = '#10b981'; ctx.font = 'bold 62px sans-serif';
+  ctx.fillText(`${r.pct}%  (${r.correct} / ${r.total})`, 600, 575);
+
+  ctx.fillStyle = '#64748b'; ctx.font = '21px sans-serif';
+  ctx.fillText(`தேதி: ${new Date().toLocaleDateString('ta-IN')}   |   எடுத்த நேரம்: ${r.time}`, 600, 645);
+
+  ctx.fillStyle = '#1e293b'; ctx.font = 'bold 22px sans-serif';
+  ctx.fillText(`Prepared by: ${CREATOR_NAME}`, 600, 710);
+
+  const link = document.createElement('a');
+  link.download = `NMMS_UnitTest5_Certificate_${state.student}.png`;
+  link.href = c.toDataURL('image/png');
+  link.click();
+}
+
+function launchConfetti() {
+  const c = document.getElementById('confettiCanvas');
+  const ctx = c.getContext('2d');
+  c.width = window.innerWidth; c.height = window.innerHeight;
+  const colors = ['#4f46e5','#10b981','#f59e0b','#ef4444','#0ea5e9','#ec4899'];
+  const pieces = Array.from({length: 95}, () => ({
+    x: Math.random() * c.width, y: Math.random() * -c.height,
+    w: 8 + Math.random() * 6, h: 6 + Math.random() * 6,
+    dy: 3 + Math.random() * 4, dx: (Math.random() - 0.5) * 3,
+    rot: Math.random() * 360, col: colors[Math.floor(Math.random() * colors.length)]
+  }));
+  let frames = 0;
+  function anim() {
+    ctx.clearRect(0, 0, c.width, c.height);
+    pieces.forEach(p => {
+      p.y += p.dy; p.x += p.dx; p.rot += 5;
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot * Math.PI / 180);
+      ctx.fillStyle = p.col; ctx.fillRect(-p.w/2, -p.h/2, p.w, p.h); ctx.restore();
+    });
+    if (++frames < 140) requestAnimationFrame(anim);
+    else ctx.clearRect(0, 0, c.width, c.height);
+  }
+  anim();
+}
+
+loadLeaderboard();
+</script>
+</body>
+</html>
